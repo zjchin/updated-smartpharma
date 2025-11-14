@@ -82,7 +82,24 @@ class _CurrentConditionPageState extends State<CurrentConditionPage> {
         keyboardType: kb,
         decoration: InputDecoration(
           labelText: label,
-          border: const OutlineInputBorder(),
+          labelStyle: const TextStyle(
+            color: Color(0xFF0066CC),
+            fontWeight: FontWeight.w500,
+          ),
+          filled: true,
+          fillColor: const Color(0xFFF5F9FF),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF0066CC), width: 2),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
         ),
         validator: (v) =>
             (v == null || v.trim().isEmpty) ? 'Please enter $label' : null,
@@ -94,90 +111,243 @@ class _CurrentConditionPageState extends State<CurrentConditionPage> {
   Widget build(BuildContext context) {
     final p = widget.patient;
     return Scaffold(
-      appBar:
-          AppBar(title: const Text("Patient's Current Condition"), centerTitle: true),
+      appBar: AppBar(
+        title: const Text(
+          "Patient's Current Condition",
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0066CC),
+        elevation: 0,
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
             child: SingleChildScrollView(
-              child:
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Center(
-                  child: Text(
-                    "Patient's Current Condition",
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Center(
+                    child: Text(
+                      "Patient's Current Condition",
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  elevation: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
+                  const SizedBox(height: 20),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFE3F2FD), Color(0xFFF5F9FF)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFBBDEFB),
+                        width: 1.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Name: ${p.name}',
-                              style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4),
-                          Text('Ward Room No.: ${p.wardRoomNo}'),
-                          Text('Age: ${p.age}'),
-                          Text('Height: ${p.height} cm'),
-                          Text('Weight: ${p.weight} kg'),
-                          Text('Blood Type: ${p.bloodType}'),
-                        ]),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _vField(_date, 'Date (e.g. 2025-11-10)'),
-                _vField(_temp, 'Temperature (°C)', kb: TextInputType.number),
-                _vField(_bp, 'Blood Pressure (e.g. 120/80 mmHg)'),
-                _vField(_hr, 'Heart Rate (bpm)', kb: TextInputType.number),
-                _vField(_spo2, 'Oxygen Saturation (SpO₂ %)',
-                    kb: TextInputType.number),
-                _vField(_urine, 'Urine Output (mL/hr)', kb: TextInputType.number),
-                _vField(_cr, 'Creatinine (mg/dL)', kb: TextInputType.number),
-                _vField(_egfr, 'eGFR (mL/min/1.73m²)', kb: TextInputType.number),
-                _vField(_lact, 'Lactate (mmol/L)', kb: TextInputType.number),
-                _vField(_wbc, 'WBC (10⁹/L)', kb: TextInputType.number),
-                TextFormField(
-                  controller: _cond,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Condition of the patient',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please describe the patient condition'
-                      : null,
-                ),
-                const SizedBox(height: 24),
-                Row(children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _submit,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('Submit', style: TextStyle(fontSize: 18)),
-                      ),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p.name,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0066CC),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 20,
+                          runSpacing: 8,
+                          children: [
+                            _infoChip('Ward: ${p.wardRoomNo}'),
+                            _infoChip('Age: ${p.age}'),
+                            _infoChip('Height: ${p.height} cm'),
+                            _infoChip('Weight: ${p.weight} kg'),
+                            _infoChip('Blood: ${p.bloodType}'),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _home,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('Home', style: TextStyle(fontSize: 18)),
-                      ),
+                  const SizedBox(height: 28),
+                  const Text(
+                    'Vital Signs & Lab Results',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF333333),
                     ),
                   ),
-                ]),
-              ]),
+                  const SizedBox(height: 16),
+                  _vField(_date, 'Date (e.g. 2025-11-10)'),
+                  _vField(_temp, 'Temperature (°C)', kb: TextInputType.number),
+                  _vField(_bp, 'Blood Pressure (e.g. 120/80 mmHg)'),
+                  _vField(_hr, 'Heart Rate (bpm)', kb: TextInputType.number),
+                  _vField(
+                    _spo2,
+                    'Oxygen Saturation (SpO₂ %)',
+                    kb: TextInputType.number,
+                  ),
+                  _vField(
+                    _urine,
+                    'Urine Output (mL/hr)',
+                    kb: TextInputType.number,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Laboratory Values',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF666666),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _vField(
+                    _cr,
+                    'Serum Creatinine (mg/dL)',
+                    kb: TextInputType.number,
+                  ),
+                  _vField(
+                    _egfr,
+                    'eGFR (mL/min/1.73m²)',
+                    kb: TextInputType.number,
+                  ),
+                  _vField(_lact, 'Lactate (mmol/L)', kb: TextInputType.number),
+                  _vField(_wbc, 'WBC (10⁹/L)', kb: TextInputType.number),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Clinical Notes',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF666666),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _cond,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: 'Condition of the patient',
+                      labelStyle: const TextStyle(
+                        color: Color(0xFF0066CC),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      filled: true,
+                      fillColor: const Color(0xFFF5F9FF),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFE0E0E0),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF0066CC),
+                          width: 2,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Please describe the patient condition'
+                        : null,
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _submit,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0066CC),
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              'Submit',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _home,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(
+                              color: Color(0xFF0066CC),
+                              width: 2,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              'Home',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0066CC),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoChip(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF0066CC), width: 1),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF0066CC),
         ),
       ),
     );
